@@ -1,0 +1,1250 @@
+code ra :
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --navy2: #0f2044;
+  --teal: #00b8a9;
+  --teal2: #00d4c3;
+  --sky: #4fc3f7;
+  --coral: #ff6b6b;
+  --gold: #ffd166;
+  --green: #06d6a0;
+  --glass: rgba(255,255,255,0.06);
+  --glass2: rgba(255,255,255,0.1);
+  --border: rgba(255,255,255,0.1);
+  --text: #e8edf5;
+  --muted: #7a90b0;
+  --card-bg: rgba(15,32,68,0.8);
+  --sidebar-w: 260px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ANIMATED BACKGROUND */
+.bg-orbs {
+  position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+.orb {
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:0.15;
+  animation: floatOrb 12s ease-in-out infinite;
+}
+.orb1 { width:500px; height:500px; background:var(--teal); top:-100px; left:-150px; animation-delay:0s; }
+.orb2 { width:400px; height:400px; background:#2563eb; bottom:-100px; right:-100px; animation-delay:-4s; }
+.orb3 { width:300px; height:300px; background:var(--coral); top:40%; left:40%; animation-delay:-8s; opacity:0.08; }
+
+@keyframes floatOrb {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-40px) scale(1.05); }
+  66% { transform: translate(-20px,30px) scale(0.95); }
+}
+
+/* ═══════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════ */
+#loginPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+}
+
+.login-container {
+  width: 420px;
+  animation: slideUp 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(40px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.login-badge {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.login-badge .cross {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--teal), var(--sky));
+  border-radius: 18px;
+  display: inline-flex; align-items:center; justify-content:center;
+  font-size: 28px; margin-bottom: 1rem;
+  box-shadow: 0 0 40px rgba(0,184,169,0.4);
+}
+
+.login-badge h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  background: linear-gradient(135deg, #fff, var(--teal2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-badge p { color: var(--muted); font-size: 0.85rem; margin-top:0.3rem; }
+
+.login-card {
+  background: rgba(15,32,68,0.85);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 2.5rem;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+.form-group { margin-bottom: 1.2rem; }
+
+.form-group label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: var(--teal);
+  background: rgba(0,184,169,0.08);
+  box-shadow: 0 0 0 4px rgba(0,184,169,0.15);
+}
+
+.form-group input::placeholder { color: rgba(255,255,255,0.3); }
+
+.login-btn {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--teal), #0094ff);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+  letter-spacing: 0.03em;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-btn::after {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+  opacity:0; transition:0.2s;
+}
+
+.login-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,184,169,0.4); }
+.login-btn:hover::after { opacity:1; }
+.login-btn:active { transform: translateY(0); }
+
+.login-hint {
+  text-align: center;
+  margin-top: 1.2rem;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.04);
+  padding: 0.5rem;
+  border-radius: 8px;
+}
+
+.login-hint span { color: var(--teal); }
+
+/* ═══════════════════════════════════════════
+   DASHBOARD LAYOUT
+═══════════════════════════════════════════ */
+#dashboard { display: none; position: relative; z-index: 10; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  height: 100vh;
+  position: fixed;
+  left: 0; top: 0;
+  background: rgba(10,22,40,0.95);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 1.8rem 1.5rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 18px;
+  box-shadow: 0 0 20px rgba(0,184,169,0.3);
+  flex-shrink: 0;
+}
+
+.logo-text { line-height: 1; }
+.logo-text strong { font-size: 1.1rem; font-weight: 800; color: white; }
+.logo-text span { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(122,144,176,0.5);
+  padding: 0.8rem 0.75rem 0.4rem;
+}
+
+.nav-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin: 2px 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.87rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.nav-btn .nav-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 15px;
+  background: rgba(255,255,255,0.05);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.nav-btn:hover { color: white; background: rgba(255,255,255,0.06); }
+.nav-btn:hover .nav-icon { background: rgba(0,184,169,0.2); }
+
+.nav-btn.active {
+  color: white;
+  background: linear-gradient(135deg, rgba(0,184,169,0.2), rgba(37,99,235,0.15));
+  border: 1px solid rgba(0,184,169,0.2);
+}
+
+.nav-btn.active .nav-icon {
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  box-shadow: 0 0 12px rgba(0,184,169,0.4);
+}
+
+.sidebar-footer {
+  padding: 1rem 0.75rem;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+.theme-btn, .logout-btn {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.87rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.theme-btn:hover { color: var(--gold); background: rgba(255,209,102,0.08); }
+.logout-btn:hover { color: var(--coral); background: rgba(255,107,107,0.08); }
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  padding: 2rem 2.5rem;
+}
+
+/* PAGE HEADER */
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h2 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: white;
+  line-height: 1;
+}
+
+.page-header p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+
+.header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* CLOCK */
+.clock-badge {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  font-size: 0.82rem;
+  color: var(--teal2);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* STAT CARDS */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.5rem;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.stat-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 18px 18px 0 0;
+}
+
+.stat-card.c1::before { background: linear-gradient(90deg, var(--teal), var(--sky)); }
+.stat-card.c2::before { background: linear-gradient(90deg, #a855f7, #ec4899); }
+.stat-card.c3::before { background: linear-gradient(90deg, var(--green), #10b981); }
+.stat-card.c4::before { background: linear-gradient(90deg, var(--gold), #fb923c); }
+
+.stat-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+  margin-bottom: 1rem;
+}
+
+.stat-card.c1 .stat-icon { background: rgba(0,184,169,0.15); }
+.stat-card.c2 .stat-icon { background: rgba(168,85,247,0.15); }
+.stat-card.c3 .stat-icon { background: rgba(6,214,160,0.15); }
+.stat-card.c4 .stat-icon { background: rgba(255,209,102,0.15); }
+
+.stat-val {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: white;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* SECTION BOX */
+.box {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  backdrop-filter: blur(12px);
+  animation: fadeInUp 0.4s ease both;
+}
+
+@keyframes fadeInUp {
+  from { opacity:0; transform: translateY(20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* FORM GRID */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.field label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field input, .field select {
+  padding: 0.7rem 0.9rem;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.field input:focus, .field select:focus {
+  border-color: var(--teal);
+  background: rgba(0,184,169,0.07);
+  box-shadow: 0 0 0 3px rgba(0,184,169,0.12);
+}
+
+.field input::placeholder { color: rgba(255,255,255,0.25); }
+.field select option { background: var(--navy2); color: white; }
+
+.btn-primary {
+  padding: 0.75rem 1.8rem;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,184,169,0.35); }
+
+/* TABLE */
+.table-wrap {
+  margin-top: 1.5rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+  padding: 0.9rem 1rem;
+  background: rgba(0,184,169,0.12);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal2);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody td {
+  padding: 0.85rem 1rem;
+  font-size: 0.87rem;
+  color: #cdd8ec;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+}
+
+tbody tr:hover td { background: rgba(255,255,255,0.04); }
+tbody tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.badge-teal { background: rgba(0,184,169,0.15); color: var(--teal2); }
+.badge-blue { background: rgba(37,99,235,0.15); color: var(--sky); }
+.badge-coral { background: rgba(255,107,107,0.15); color: var(--coral); }
+.badge-green { background: rgba(6,214,160,0.15); color: var(--green); }
+.badge-gold { background: rgba(255,209,102,0.15); color: var(--gold); }
+
+.del-btn {
+  padding: 0.3rem 0.7rem;
+  background: rgba(255,107,107,0.12);
+  border: 1px solid rgba(255,107,107,0.2);
+  border-radius: 7px;
+  color: var(--coral);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.del-btn:hover { background: rgba(255,107,107,0.25); }
+
+/* DIVIDER LINE */
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 1.5rem 0;
+}
+
+/* BILLING */
+.billing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.bill-summary {
+  background: rgba(0,184,169,0.08);
+  border: 1px solid rgba(0,184,169,0.2);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.bill-row.total {
+  border-top: 1px solid rgba(0,184,169,0.2);
+  padding-top: 0.8rem;
+  margin-top: 0.3rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--teal2);
+}
+
+/* LOCATION CARDS */
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.loc-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.loc-card:hover {
+  background: rgba(0,184,169,0.1);
+  border-color: rgba(0,184,169,0.3);
+  transform: translateY(-2px);
+}
+
+.loc-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.loc-name { font-weight: 600; font-size: 0.87rem; }
+.loc-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* ABOUT */
+.about-hero {
+  background: linear-gradient(135deg, rgba(0,184,169,0.1), rgba(37,99,235,0.1));
+  border: 1px solid rgba(0,184,169,0.2);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.about-hero h3 {
+  font-family: 'Lora', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 0.5rem;
+}
+
+.about-hero p { color: var(--muted); line-height: 1.7; max-width: 500px; margin: 0 auto; }
+
+.about-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.about-feat {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  text-align: center;
+}
+
+.about-feat .feat-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.about-feat h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+.about-feat p { font-size: 0.78rem; color: var(--muted); }
+
+/* CONTACT */
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.contact-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.contact-card .c-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+}
+
+.contact-card h4 { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.contact-card p { font-size: 0.9rem; font-weight: 600; margin-top: 0.2rem; }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--muted);
+}
+
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 0.8rem; opacity: 0.4; }
+.empty-state p { font-size: 0.88rem; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  color: white;
+  padding: 0.8rem 1.4rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  z-index: 9999;
+  box-shadow: 0 8px 30px rgba(0,184,169,0.4);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="loginPage">
+  <div class="login-container">
+    <div class="login-badge">
+      <div class="cross">🏥</div>
+      <h1>MediCore HMS</h1>
+      <p>Hospital Management System</p>
+    </div>
+    <div class="login-card">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="email" type="email" placeholder="admin@mail.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="••••••••">
+      </div>
+      <button class="login-btn" onclick="login()">Sign In to Dashboard</button>
+      <div class="login-hint">Demo: <span>admin@mail.com</span> / <span>1234</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🏥</div>
+        <div class="logo-text">
+          <strong>MediCore</strong>
+          <span>City Hospital</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-btn active" onclick="show('homeBox',this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-btn" onclick="show('patientBox',this)">
+        <span class="nav-icon">🧑‍⚕️</span> Patients
+      </button>
+      <button class="nav-btn" onclick="show('doctorBox',this)">
+        <span class="nav-icon">🩺</span> Doctors
+      </button>
+      <button class="nav-btn" onclick="show('appointBox',this)">
+        <span class="nav-icon">📅</span> Appointments
+      </button>
+      <button class="nav-btn" onclick="show('billingBox',this)">
+        <span class="nav-icon">💳</span> Billing
+      </button>
+
+      <div class="nav-section-label">Info</div>
+      <button class="nav-btn" onclick="show('locationBox',this)">
+        <span class="nav-icon">📍</span> Locations
+      </button>
+      <button class="nav-btn" onclick="show('aboutBox',this)">
+        <span class="nav-icon">ℹ️</span> About
+      </button>
+      <button class="nav-btn" onclick="show('contactBox',this)">
+        <span class="nav-icon">📞</span> Contact
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-btn" onclick="darkMode()">🌙 &nbsp; Toggle Theme</button>
+      <button class="logout-btn" onclick="logout()">🚪 &nbsp; Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- HOME -->
+    <div id="homeBox">
+      <div class="header-row page-header">
+        <div>
+          <h2>Dashboard Overview</h2>
+          <p>Welcome back, Administrator</p>
+        </div>
+        <div class="clock-badge">🕐 &nbsp;<span id="time">--:--:--</span></div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card c1" style="animation-delay:0.05s">
+          <div class="stat-icon">👥</div>
+          <div class="stat-val" id="pCount">0</div>
+          <div class="stat-label">Total Patients</div>
+        </div>
+        <div class="stat-card c2" style="animation-delay:0.1s">
+          <div class="stat-icon">🩺</div>
+          <div class="stat-val" id="dCount">0</div>
+          <div class="stat-label">Doctors</div>
+        </div>
+        <div class="stat-card c3" style="animation-delay:0.15s">
+          <div class="stat-icon">📅</div>
+          <div class="stat-val" id="aCount">0</div>
+          <div class="stat-label">Appointments</div>
+        </div>
+        <div class="stat-card c4" style="animation-delay:0.2s">
+          <div class="stat-icon">💳</div>
+          <div class="stat-val">₹<span id="totalRev">0</span></div>
+          <div class="stat-label">Total Billed</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:white;">System Highlights</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+          <div style="background:rgba(0,184,169,0.07);border:1px solid rgba(0,184,169,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">🔒</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Secure Login</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Role-based access control</div>
+          </div>
+          <div style="background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">📊</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Live Analytics</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Real-time stats tracking</div>
+          </div>
+          <div style="background:rgba(6,214,160,0.07);border:1px solid rgba(6,214,160,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">🗓️</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Smart Scheduling</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Doctor–patient appointments</div>
+          </div>
+          <div style="background:rgba(255,209,102,0.07);border:1px solid rgba(255,209,102,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">💰</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Billing Engine</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Automatic bill generation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div id="patientBox" style="display:none">
+      <div class="page-header">
+        <h2>Patient Records</h2>
+        <p>Add and manage patient information</p>
+      </div>
+      <div class="box">
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem;">Register New Patient</h3>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input id="pname" placeholder="e.g. Ravi Kumar"></div>
+          <div class="field"><label>Age</label><input id="page" type="number" placeholder="25"></div>
+          <div class="field">
+            <label>Gender</label>
+            <select id="pgender">
+              <option value="">Select Gender</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Diagnosis / Disease</label><input id="pdisease" placeholder="e.g. Hypertension"></div>
+        </div>
+        <button class="btn-primary" onclick="addPatient()">＋ &nbsp;Add Patient</button>
+
+        <div class="section-divider"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Age</th><th>Gender</th><th>Diagnosis</th><th>Action</th>
+            </tr></thead>
+            <tbody id="plist"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👥</div><p>No patients registered yet</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCTORS -->
+    <div id="doctorBox" style="display:none">
+      <div class="page-header">
+        <h2>Doctor Profiles</h2>
+        <p>Manage the medical staff directory</p>
+      </div>
+      <div class="box">
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem;">Add New Doctor</h3>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input id="dname" placeholder="Dr. Priya Sharma"></div>
+          <div class="field"><label>Specialization</label><input id="dspec" placeholder="Cardiology"></div>
+          <div class="field"><label>Experience</label><input id="dexp" placeholder="8 years"></div>
+        </div>
+        <button class="btn-primary" onclick="addDoctor()">＋ &nbsp;Add Doctor</button>
+
+        <div class="section-divider"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Specialization</th><th>Experience</th><th>Action</th>
+            </tr></thead>
+            <tbody id="dlist"><tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🩺</div><p>No doctors added yet</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div id="appointBox" style="display:none">
+      <div class="page-header">
+        <h2>Appointments</h2>
+        <p>Schedule and manage patient–doctor appointments</p>
+      </div>
+      <div class="box">
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem;">Book New Appointment</h3>
+        <div class="form-row">
+          <div class="field"><label>Patient</label><select id="pselect"><option value="">Select Patient</option></select></div>
+          <div class="field"><label>Doctor</label><select id="dselect"><option value="">Select Doctor</option></select></div>
+          <div class="field"><label>Date</label><input type="date" id="adate"></div>
+          <div class="field"><label>Time</label><input type="time" id="atime"></div>
+        </div>
+        <button class="btn-primary" onclick="book()">📅 &nbsp;Book Appointment</button>
+
+        <div class="section-divider"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody id="alist"><tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📅</div><p>No appointments scheduled</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div id="billingBox" style="display:none">
+      <div class="page-header">
+        <h2>Billing & Invoices</h2>
+        <p>Calculate and generate patient bills</p>
+      </div>
+      <div class="billing-grid">
+        <div class="box">
+          <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1.2rem;">Fee Breakdown</h3>
+          <div class="field" style="margin-bottom:1rem;"><label>Consultation Fee (₹)</label><input id="consultFee" type="number" placeholder="500"></div>
+          <div class="field" style="margin-bottom:1rem;"><label>Medicine Fee (₹)</label><input id="medicineFee" type="number" placeholder="1200"></div>
+          <div class="field" style="margin-bottom:1.2rem;"><label>Lab Test Fee (₹)</label><input id="testFee" type="number" placeholder="800"></div>
+          <button class="btn-primary" style="width:100%;justify-content:center;" onclick="generateBill()">⚡ Generate Bill</button>
+        </div>
+        <div class="bill-summary">
+          <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;">Bill Summary</h3>
+          <div class="bill-row"><span>Consultation</span><span id="b1">₹ 0</span></div>
+          <div class="bill-row"><span>Medicines</span><span id="b2">₹ 0</span></div>
+          <div class="bill-row"><span>Lab Tests</span><span id="b3">₹ 0</span></div>
+          <div class="bill-row total"><span>Total Amount</span><span>₹ <span id="billTotal">0</span></span></div>
+          <div style="margin-top:auto;padding-top:1rem;font-size:0.72rem;color:var(--muted);">Generated: <span id="billTime">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOCATIONS -->
+    <div id="locationBox" style="display:none">
+      <div class="page-header">
+        <h2>Hospital Locations</h2>
+        <p>Click any hospital to view on Google Maps</p>
+      </div>
+      <div class="location-grid">
+        <div class="loc-card" onclick="openMap('Apollo Hospital Hyderabad')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">Apollo Hospital</div><div class="loc-sub">Hyderabad, TS</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('AIIMS Delhi')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">AIIMS Delhi</div><div class="loc-sub">New Delhi</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('Yashoda Hospital Hyderabad')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">Yashoda Hospital</div><div class="loc-sub">Hyderabad, TS</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('CMC Vellore')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">CMC Vellore</div><div class="loc-sub">Tamil Nadu</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('KIMS Hospital Hyderabad')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">KIMS Hospital</div><div class="loc-sub">Hyderabad, TS</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('Fortis Hospital Bangalore')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">Fortis Hospital</div><div class="loc-sub">Bangalore, KA</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div id="aboutBox" style="display:none">
+      <div class="page-header"><h2>About MediCore</h2></div>
+      <div class="about-hero">
+        <h3>Transforming Healthcare Management</h3>
+        <p>MediCore HMS is a comprehensive hospital management platform that streamlines patient care, doctor coordination, appointment scheduling, and billing — all in one elegant dashboard.</p>
+      </div>
+      <div class="about-features">
+        <div class="about-feat"><div class="feat-icon">🏥</div><h4>Patient Management</h4><p>Register & track all patient records</p></div>
+        <div class="about-feat"><div class="feat-icon">🩺</div><h4>Doctor Directory</h4><p>Complete staff profile management</p></div>
+        <div class="about-feat"><div class="feat-icon">📅</div><h4>Appointments</h4><p>Smart scheduling & tracking</p></div>
+        <div class="about-feat"><div class="feat-icon">💳</div><h4>Auto Billing</h4><p>Instant invoice generation</p></div>
+        <div class="about-feat"><div class="feat-icon">📍</div><h4>Locations</h4><p>Maps integration for all branches</p></div>
+        <div class="about-feat"><div class="feat-icon">🌙</div><h4>Dark Mode</h4><p>Beautiful adaptive interface</p></div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div id="contactBox" style="display:none">
+      <div class="page-header"><h2>Contact Us</h2></div>
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(0,184,169,0.15);">📧</div>
+          <div><h4>Email</h4><p>support@medicore.com</p></div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(37,99,235,0.15);">📞</div>
+          <div><h4>Phone</h4><p>+91 98765 43210</p></div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(168,85,247,0.15);">📍</div>
+          <div><h4>Address</h4><p>City Hospital, Hyderabad</p></div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(255,209,102,0.15);">🌐</div>
+          <div><h4>Website</h4><p>www.medicore.com</p></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let patients=[], doctors=[], appointments=[], totalBilled=0;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function login() {
+  const e=document.getElementById('email'), p=document.getElementById('password');
+  if(e.value==="admin@mail.com" && p.value==="1234") {
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    showToast('✅ Welcome back, Administrator');
+  } else {
+    e.style.borderColor='var(--coral)';
+    p.style.borderColor='var(--coral)';
+    setTimeout(()=>{e.style.borderColor='';p.style.borderColor='';},1500);
+  }
+}
+
+function logout() { location.reload(); }
+
+function show(id, btn) {
+  const sections = ['homeBox','patientBox','doctorBox','appointBox','billingBox','locationBox','aboutBox','contactBox'];
+  sections.forEach(s=>document.getElementById(s).style.display='none');
+  document.getElementById(id).style.display='block';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+function addPatient() {
+  const n=document.getElementById('pname').value.trim();
+  if(!n) { showToast('⚠️ Please enter patient name'); return; }
+  patients.push({
+    name: n,
+    age: document.getElementById('page').value,
+    gender: document.getElementById('pgender').value,
+    disease: document.getElementById('pdisease').value
+  });
+  renderPatients();
+  ['pname','page','pdisease'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pgender').value='';
+  showToast('✅ Patient added successfully');
+}
+
+function renderPatients() {
+  const tb = document.getElementById('plist');
+  const ps = document.getElementById('pselect');
+  if(!patients.length) {
+    tb.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👥</div><p>No patients registered yet</p></div></td></tr>';
+    ps.innerHTML='<option value="">Select Patient</option>';
+    document.getElementById('pCount').textContent=0; return;
+  }
+  tb.innerHTML = patients.map((p,i)=>`
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.age}</td>
+      <td><span class="badge badge-teal">${p.gender||'—'}</span></td>
+      <td><span class="badge badge-coral">${p.disease||'—'}</span></td>
+      <td><button class="del-btn" onclick="patients.splice(${i},1);renderPatients()">🗑 Remove</button></td>
+    </tr>`).join('');
+  ps.innerHTML = '<option value="">Select Patient</option>' + patients.map(p=>`<option>${p.name}</option>`).join('');
+  document.getElementById('pCount').textContent=patients.length;
+}
+
+function addDoctor() {
+  const n=document.getElementById('dname').value.trim();
+  if(!n) { showToast('⚠️ Please enter doctor name'); return; }
+  doctors.push({
+    name: n,
+    spec: document.getElementById('dspec').value,
+    exp: document.getElementById('dexp').value
+  });
+  renderDoctors();
+  ['dname','dspec','dexp'].forEach(id=>document.getElementById(id).value='');
+  showToast('✅ Doctor added successfully');
+}
+
+function renderDoctors() {
+  const tb = document.getElementById('dlist');
+  const ds = document.getElementById('dselect');
+  if(!doctors.length) {
+    tb.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🩺</div><p>No doctors added yet</p></div></td></tr>';
+    ds.innerHTML='<option value="">Select Doctor</option>';
+    document.getElementById('dCount').textContent=0; return;
+  }
+  tb.innerHTML = doctors.map((d,i)=>`
+    <tr>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="badge badge-blue">${d.spec||'—'}</span></td>
+      <td>${d.exp||'—'}</td>
+      <td><button class="del-btn" onclick="doctors.splice(${i},1);renderDoctors()">🗑 Remove</button></td>
+    </tr>`).join('');
+  ds.innerHTML = '<option value="">Select Doctor</option>' + doctors.map(d=>`<option>${d.name}</option>`).join('');
+  document.getElementById('dCount').textContent=doctors.length;
+}
+
+function book() {
+  const p=document.getElementById('pselect').value;
+  const d=document.getElementById('dselect').value;
+  const dt=document.getElementById('adate').value;
+  const tm=document.getElementById('atime').value;
+  if(!p||!d||!dt||!tm) { showToast('⚠️ Please fill all appointment fields'); return; }
+  appointments.push({ patient:p, doctor:d, date:dt, time:tm });
+  renderAppointments();
+  showToast('✅ Appointment booked!');
+}
+
+function renderAppointments() {
+  const tb = document.getElementById('alist');
+  if(!appointments.length) {
+    tb.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📅</div><p>No appointments scheduled</p></div></td></tr>';
+    document.getElementById('aCount').textContent=0; return;
+  }
+  tb.innerHTML = appointments.map((a,i)=>`
+    <tr>
+      <td><strong>${a.patient}</strong></td>
+      <td>${a.doctor}</td>
+      <td>${a.date}</td>
+      <td>${a.time}</td>
+      <td><span class="badge badge-green">Confirmed</span></td>
+      <td><button class="del-btn" onclick="appointments.splice(${i},1);renderAppointments()">🗑 Cancel</button></td>
+    </tr>`).join('');
+  document.getElementById('aCount').textContent=appointments.length;
+}
+
+function generateBill() {
+  const c=Number(document.getElementById('consultFee').value)||0;
+  const m=Number(document.getElementById('medicineFee').value)||0;
+  const t=Number(document.getElementById('testFee').value)||0;
+  const total=c+m+t;
+  document.getElementById('b1').textContent='₹ '+c;
+  document.getElementById('b2').textContent='₹ '+m;
+  document.getElementById('b3').textContent='₹ '+t;
+  document.getElementById('billTotal').textContent=total;
+  document.getElementById('billTime').textContent=new Date().toLocaleString();
+  totalBilled += total;
+  document.getElementById('totalRev').textContent=totalBilled;
+  showToast('💳 Bill generated: ₹'+total);
+}
+
+function openMap(place) {
+  window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place),'_blank');
+}
+
+setInterval(()=>{
+  const el=document.getElementById('time');
+  if(el) el.textContent=new Date().toLocaleTimeString();
+},1000);
+
+function darkMode() {
+  document.body.classList.toggle('light-mode');
+  showToast('🌙 Theme toggled');
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && document.getElementById('loginPage').style.display!=='none') login();
+});
+</script>
+</body>
+</html>
